@@ -1,0 +1,1129 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Filo Phone Prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+html,body{height:100%}
+body{margin:0;background:#C9CED6;color:#16181D;display:flex;align-items:center;justify-content:center;overflow:hidden}
+body.filo-phone{background:#F1F3F5;align-items:flex-start}
+#filo-stage{position:relative;flex:none}
+#filo-frame{width:390px;height:844px;transform-origin:top left;border-radius:28px;overflow:hidden;box-shadow:0 12px 40px rgba(22,24,29,.28)}
+body.filo-phone #filo-frame{border-radius:0;box-shadow:none}
+#filo-app{height:100%}
+#filo-app>div{height:100% !important}
+#filo-app .kite>*{flex-shrink:0}
+#filo-app .kite>:last-child{position:sticky;bottom:0;background:#F1F3F5}
+#filo-app [role=dialog]{max-height:92% !important}
+@media (pointer:coarse){#filo-app input,#filo-app textarea{font-size:16px !important}}
+
+
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #16181D;outline-offset:2px}
+a{color:#16181D}a:hover{color:#4A505A}
+</style>
+<div id="filo-stage"><div id="filo-frame"><div id="filo-app"></div></div></div>
+<template id="filo-tpl">
+
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; display: flex; flex-direction: column; background: #F1F3F5; color: #16181D; font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.35">
+
+<!-- NOTIFICATION -->
+<sc-if value="{{ hasNotif }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 8px 4px 8px 16px; background: #16181D; color: #fff; display: flex; align-items: center; gap: 10px">
+  <span aria-hidden="true" style="flex: none; width: 10px; height: 10px; box-sizing: border-box; border-radius: 5px; border: 1.5px solid #fff; background: {{accent}}"></span>
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 13px; font-weight: 700">{{ notifTitle }}</span>
+    <span style="font-size: 12px; color: #D5D9E0">{{ notifText }}</span>
+  </div>
+  <button onClick="{{ notifView }}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: #fff; color: #16181D; font-size: 13px; font-weight: 600">View</button>
+  <button onClick="{{ notifClose }}" aria-label="Dismiss notification" style="width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; display: flex; align-items: center; justify-content: center">
+    <svg aria-hidden="true" viewBox="0 0 16 16" style="width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round"><path d="M3 3 L13 13 M13 3 L3 13"></path></svg>
+  </button>
+</div>
+</sc-if>
+
+<!-- WELCOME -->
+<sc-if value="{{ isWelcome }}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 24px 24px">
+  <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px">
+    <svg aria-hidden="true" viewBox="0 0 120 190" style="width: 120px; height: 190px">
+      <polygon points="60,6 100,56 60,130 20,56" style="fill: {{accent}}; stroke: #16181D; stroke-width: 1.5; stroke-linejoin: round"></polygon>
+      <line x1="60" y1="6" x2="60" y2="130" style="stroke: #16181D; stroke-width: 1.5"></line>
+      <line x1="20" y1="56" x2="100" y2="56" style="stroke: #16181D; stroke-width: 1.5"></line>
+      <line x1="60" y1="130" x2="78" y2="188" style="stroke: #16181D; stroke-width: 1.5"></line>
+      <rect x="54" y="138" width="18" height="18" rx="2" style="fill: #DDE2E8; stroke: #16181D; stroke-width: 1.5"></rect>
+      <rect x="62" y="160" width="18" height="18" rx="2" style="fill: #343944; stroke: #16181D; stroke-width: 1.5"></rect>
+    </svg>
+    <h1 style="margin: 0; font-size: 56px; line-height: 1; font-weight: 700">Filo</h1>
+    <p style="margin: 0; font-size: 22px; font-weight: 600">Never lose the thread</p>
+    <p style="margin: 0; font-size: 15px; color: #343944">Filo keeps PhD students and their supervisors on the same page: what was agreed after each meeting, and what to bring to the next one.</p>
+    <p style="margin: 0; font-size: 13px; color: #4A505A">Prototype. You play Chiara, a second-year PhD student who has just met her supervisor.</p>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <button onClick="{{ start }}" style="height: 52px; border-radius: 26px; border: 0; background: #16181D; color: #fff; font-size: 16px; font-weight: 600">Start</button>
+    <button onClick="{{ openHelpW }}" style="height: 52px; border-radius: 26px; border: 1.5px solid #16181D; background: #fff; font-size: 16px; font-weight: 600">Instructions</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- INSTRUCTIONS -->
+<sc-if value="{{ isHelp }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="padding: 16px 16px 0">
+    <button onClick="{{ helpBack }}" style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: 600">← {{ helpBackLabel }}</button>
+  </div>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 8px; display: flex; flex-direction: column; gap: 12px">
+    <h1 style="margin: 0; font-size: 22px; font-weight: 700">How Filo works</h1>
+    <div style="padding: 14px; border-radius: 12px; border: 1.5px solid #C9CED6; background: #fff; display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">Reading the kite</h2>
+      <p style="margin: 0"><strong>The kite is you.</strong> Your supervisor holds the string.</p>
+      <p style="margin: 0"><strong>Tight string:</strong> you both agree on the last recap. <strong>Slack string:</strong> a recap is waiting for approval. <strong>Dashed string:</strong> your supervisor rejected a recap.</p>
+      <p style="margin: 0"><strong>The tail:</strong> ideas waiting for the next meeting. Light squares are yours, dark ones are comments from your supervisor.</p>
+      <p style="margin: 0"><strong>The cloud:</strong> ideas on hold. They come back to the tail later.</p>
+    </div>
+    <div style="padding: 14px; border-radius: 12px; border: 1.5px solid #C9CED6; background: #fff; display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">Try 1 · Recap, after a meeting</h2>
+      <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px">
+        <li>On the kite, tap <strong>Voice recap</strong> and record.</li>
+        <li>Accept or discard each point Filo found, then send.</li>
+        <li>Open the supervisor's view, then confirm or reject.</li>
+        <li>Back as Chiara, open the notification to see what changed.</li>
+      </ol>
+    </div>
+    <div style="padding: 14px; border-radius: 12px; border: 1.5px solid #C9CED6; background: #fff; display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">Try 2 · To discuss, before a meeting</h2>
+      <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px">
+        <li>Tap <strong>Record idea</strong> to capture a thought.</li>
+        <li>Tap the tail to open your ideas.</li>
+        <li>Open an idea, fill it in, tap <strong>Add to To discuss</strong>.</li>
+        <li>Tap <strong>Prepare To discuss</strong> to get your list for the meeting.</li>
+      </ol>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #4A505A">The tabs at the bottom: To discuss (before the meeting), the kite, and Recaps (after the meeting). The ? on the kite brings you back here.</p>
+  </div>
+  <div style="padding: 12px 16px 16px">
+    <button onClick="{{ start }}" style="width: 100%; height: 48px; border-radius: 24px; border: 0; background: #16181D; color: #fff; font-size: 15px; font-weight: 600">{{ helpCta }}</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- KITE -->
+<sc-if value="{{ isKite }}" hint-placeholder-val="{{ false }}">
+<div class="kite" style="flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 0">
+    <h1 style="margin: 0; font-size: 20px; font-weight: 700">Filo</h1>
+    <div style="display: flex; align-items: center; gap: 8px">
+      <button onClick="{{ goTail }}" style="min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #16181D; background: #fff; font-size: 13px; font-weight: 600">{{ tailPill }}</button>
+      <button onClick="{{ openHelpK }}" aria-label="Instructions" style="width: 44px; height: 44px; padding: 0; border-radius: 22px; border: 1.5px solid #16181D; background: #fff; font-size: 16px; font-weight: 700">?</button>
+      <span role="img" aria-label="Signed in as Chiara" style="width: 32px; height: 32px; box-sizing: border-box; border-radius: 16px; border: 1.5px solid #16181D; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">C</span>
+    </div>
+  </div>
+  <p style="margin: 6px 16px 0; font-size: 13px; color: #4A505A">You are the kite. Your supervisor holds the string. Tap the tail to open your ideas.</p>
+  <div style="position: relative; height: 420px; margin: 0 16px">
+    <sc-if value="{{ stringTight }}" hint-placeholder-val="{{ true }}">
+      <svg aria-hidden="true" viewBox="0 0 358 420" style="position: absolute; inset: 0; width: 358px; height: 420px">
+        <line x1="236" y1="138" x2="304" y2="356" style="stroke: #16181D; stroke-width: 1.5"></line>
+      </svg>
+    </sc-if>
+    <sc-if value="{{ stringSlack }}" hint-placeholder-val="{{ false }}">
+      <svg aria-hidden="true" viewBox="0 0 358 420" style="position: absolute; inset: 0; width: 358px; height: 420px">
+        <path d="M236 138 C 238 300, 262 366, 304 356" style="fill: none; stroke: #16181D; stroke-width: 1.5"></path>
+      </svg>
+    </sc-if>
+    <sc-if value="{{ stringDashed }}" hint-placeholder-val="{{ false }}">
+      <svg aria-hidden="true" viewBox="0 0 358 420" style="position: absolute; inset: 0; width: 358px; height: 420px">
+        <path d="M236 138 C 238 300, 262 366, 304 356" style="fill: none; stroke: #16181D; stroke-width: 1.5; stroke-dasharray: 6 6"></path>
+      </svg>
+    </sc-if>
+    <svg role="img" aria-label="Kite connected by a string to your supervisor" viewBox="0 0 358 420" style="position: absolute; inset: 0; width: 358px; height: 420px">
+      <polygon points="236,14 276,64 236,138 196,64" style="fill: {{accent}}; stroke: #16181D; stroke-width: 1.5; stroke-linejoin: round"></polygon>
+      <line x1="236" y1="14" x2="236" y2="138" style="stroke: #16181D; stroke-width: 1.5"></line>
+      <line x1="196" y1="64" x2="276" y2="64" style="stroke: #16181D; stroke-width: 1.5"></line>
+      <line x1="214" y1="392" x2="358" y2="392" style="stroke: #16181D; stroke-width: 1.5"></line>
+      <circle cx="320" cy="344" r="7" style="fill: #fff; stroke: #16181D; stroke-width: 1.5"></circle>
+      <path d="M320 351 V374 M320 374 L312 392 M320 374 L328 392 M320 358 L304 356 M320 358 L330 368" style="fill: none; stroke: #16181D; stroke-width: 1.5; stroke-linecap: round"></path>
+    </svg>
+    <div style="position: absolute; left: 284px; top: 60px; font-size: 12px; font-weight: 600">You</div>
+    <div style="position: absolute; left: 278px; top: 396px; width: 80px; text-align: center; font-size: 12px; color: #4A505A">Supervisor</div>
+
+    <button onClick="{{ openCloudHome }}" aria-label="{{ cloudAria }}" style="position: absolute; left: 0; top: 24px; width: 156px; height: 76px; padding: 0; border: 0; background: none">
+      <svg aria-hidden="true" viewBox="0 0 150 72" style="position: absolute; inset: 0; width: 156px; height: 76px">
+        <path d="M30 62 C10 62 4 48 14 38 C8 22 30 14 42 24 C48 6 80 4 88 22 C106 12 128 24 122 40 C144 42 144 62 122 62 Z" style="fill: #fff; stroke: #16181D; stroke-width: 1.5; stroke-linejoin: round"></path>
+      </svg>
+      <span style="position: relative; display: block; padding-top: 14px; font-size: 12px; font-weight: 600">{{ cloudLabel }}</span>
+    </button>
+
+    <button onClick="{{ goTail }}" aria-label="{{ tailAria }}" style="position: absolute; left: 212px; top: 140px; width: 96px; height: {{ tailBtnH }}px; padding: 0; border: 0; background: none">
+      <sc-for list="{{ tailSquares }}" as="t" hint-placeholder-count="4">
+        <span style="position: absolute; left: {{ t.x }}px; top: {{ t.y }}px; width: 24px; height: 24px; box-sizing: border-box; border: 1.5px solid #16181D; border-radius: 3px; background: {{ t.bg }}"></span>
+      </sc-for>
+    </button>
+
+    <div style="position: absolute; left: 0; top: 236px; width: 196px; box-sizing: border-box; padding: 12px; border-radius: 12px; background: #fff; border: 1px solid #C9CED6; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 11px; font-weight: 600; color: #4A505A">After the meeting</span>
+      <p style="margin: 0; font-size: 14px; font-weight: 700">{{ statusTitle }}</p>
+      <p style="margin: 0; font-size: 13px">{{ statusText }}</p>
+      <button onClick="{{ statusGo }}" style="min-height: 44px; padding: 0 10px; border-radius: 22px; border: 0; background: #16181D; color: #fff; font-size: 13px; font-weight: 600">{{ statusAct }}</button>
+    </div>
+  </div>
+  <div style="padding: 4px 16px 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #4A505A">
+    <div style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; box-sizing: border-box; border: 1.5px solid #16181D; border-radius: 2px; background: #DDE2E8"></span>Your idea</div>
+    <div style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; box-sizing: border-box; border: 1.5px solid #16181D; border-radius: 2px; background: #343944"></span>From your supervisor</div>
+  </div>
+  <div style="margin-top: auto; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 8px">
+    <p style="margin: 0; font-size: 12px; color: #4A505A"><strong>Before the meeting.</strong> Record idea adds a thought to the tail. Prepare To discuss turns the tail into your list for the next meeting.</p>
+    <div style="display: flex; gap: 10px">
+      <button onClick="{{ openRecord }}" style="flex: 1; height: 48px; border-radius: 24px; border: 1.5px solid #16181D; background: #fff; font-size: 15px; font-weight: 600">Record idea</button>
+      <button onClick="{{ createBrief }}" style="flex: 1; height: 48px; border-radius: 24px; border: 0; background: #16181D; color: #fff; font-size: 15px; font-weight: 600">Prepare To discuss</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- TAIL -->
+<sc-if value="{{ isTail }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 0">
+    <button onClick="{{ goKite }}" style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: 600">← Kite</button>
+    <span style="padding: 6px 12px; border-radius: 16px; border: 1.5px solid #16181D; background: #fff; font-size: 13px; font-weight: 600">{{ tailPill }}</span>
+  </div>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px 0">
+    <h1 style="margin: 0 0 6px; font-size: 22px; font-weight: 700">Ideas on the tail</h1>
+    <p style="margin: 0 0 14px; color: #4A505A">Tap an idea to work on it: add it to To discuss or put it on hold. {{ briefSoFar }}</p>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ tailIdeas }}" as="item" hint-placeholder-count="4">
+        <button onClick="{{ item.open }}" draggable="true" onDragStart="{{ item.dragStart }}" style="min-height: 104px; padding: 12px; border-radius: 12px; border: 1.5px solid #16181D; background: {{ item.bg }}; color: {{ item.fg }}; text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 12px">
+          <span style="font-size: 15px; font-weight: 600">{{ item.title }}</span>
+          <span style="font-size: 12px; color: {{ item.metaFg }}">{{ item.meta }}</span>
+        </button>
+      </sc-for>
+    </div>
+    <sc-if value="{{ tailEmpty }}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 24px 0; padding: 20px; border-radius: 12px; border: 1.5px dashed #6B727D; color: #4A505A; text-align: center">The tail is empty. Record an idea on the kite, or bring one back from the cloud.</p>
+    </sc-if>
+  </div>
+  <div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+    <button onClick="{{ openCloudHome }}" onDragOver="{{ dragOver }}" onDrop="{{ dropCloud }}" style="position: relative; height: 84px; padding: 0; border: 0; background: none">
+      <svg aria-hidden="true" viewBox="0 0 150 72" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%">
+        <path d="M30 62 C10 62 4 48 14 38 C8 22 30 14 42 24 C48 6 80 4 88 22 C106 12 128 24 122 40 C144 42 144 62 122 62 Z" style="fill: #fff; stroke: #16181D; stroke-width: 1; stroke-linejoin: round"></path>
+      </svg>
+      <span style="position: relative; display: block; padding-top: 16px; font-size: 13px; font-weight: 600">In the cloud · {{ cloudLabel }}</span>
+    </button>
+    <button onClick="{{ createBrief }}" style="height: 48px; border-radius: 24px; border: 0; background: #16181D; color: #fff; font-size: 15px; font-weight: 600">Prepare To discuss</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- IDEA DETAIL -->
+<sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="padding: 16px 16px 0">
+    <button onClick="{{ detailBack }}" style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: 600">← {{ detailBackLabel }}</button>
+  </div>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 8px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="f-kw" style="font-size: 12px; color: #4A505A">Keywords · {{ cur.meta }}</label>
+      <input id="f-kw" value="{{ cur.title }}" onChange="{{ setTitle }}" style="height: 48px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; border: 1.5px solid #16181D; background: #fff; font-size: 18px; font-weight: 700">
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="f-what" style="font-size: 13px; font-weight: 600">What is the idea?</label>
+      <textarea id="f-what" rows="3" value="{{ cur.what }}" onChange="{{ setWhat }}" style="box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #6B727D; background: #fff; resize: none"></textarea>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="f-why" style="font-size: 13px; font-weight: 600">Why does it matter?</label>
+      <textarea id="f-why" rows="2" value="{{ cur.why }}" onChange="{{ setWhy }}" style="box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #6B727D; background: #fff; resize: none"></textarea>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="f-ask" style="font-size: 13px; font-weight: 600">Questions for the supervisor</label>
+      <textarea id="f-ask" rows="2" value="{{ cur.ask }}" onChange="{{ setAsk }}" style="box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #6B727D; background: #fff; resize: none"></textarea>
+    </div>
+    <sc-if value="{{ cur.media.has }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 12px; border-radius: 12px; border: 1.5px solid #C9CED6; background: #fff; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 12px; color: #4A505A">Captured with this idea</span>
+        <span style="font-weight: 600">{{ cur.media.label }}</span>
+        <sc-if value="{{ cur.media.isAudio }}" hint-placeholder-val="{{ false }}">
+          <audio controls src="{{ cur.media.url }}" style="width: 100%"></audio>
+        </sc-if>
+        <sc-if value="{{ cur.media.isImage }}" hint-placeholder-val="{{ false }}">
+          <img src="{{ cur.media.url }}" alt="{{ cur.media.name }}" style="width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px">
+        </sc-if>
+        <sc-if value="{{ cur.media.isVideo }}" hint-placeholder-val="{{ false }}">
+          <video controls src="{{ cur.media.url }}" style="width: 100%; max-height: 160px; border-radius: 8px"></video>
+        </sc-if>
+        <sc-if value="{{ cur.media.hasNote }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 12px; color: #4A505A">{{ cur.media.note }}</p>
+        </sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ cur.showSuggest }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 12px; border-radius: 12px; border: 1.5px solid #16181D; background: #E6E9EE; display: flex; flex-direction: column; gap: 8px">
+        <p style="margin: 0">This idea looks like <strong>campus, students, rector</strong> from the recap approved on 3 Nov.</p>
+        <p style="margin: 0; font-size: 12px; color: #4A505A">Shared words: debate, university</p>
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{ openRecapSheet }}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 1.5px solid #16181D; background: #fff; font-size: 13px; font-weight: 600">View</button>
+          <button onClick="{{ linkIdea }}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 0; background: #16181D; color: #fff; font-size: 13px; font-weight: 600">Link</button>
+          <button onClick="{{ markNew }}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 1.5px solid #16181D; background: #fff; font-size: 13px; font-weight: 600">It's new</button>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ cur.isLinked }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 12px; border-radius: 12px; border: 1.5px solid #16181D; background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+        <p style="margin: 0">Linked to <strong>campus, students, rector</strong> · recap 3 Nov, point 2.</p>
+        <button onClick="{{ unlink }}" style="min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #16181D; background: #fff; font-size: 13px; font-weight: 600">Undo</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ cur.isNew }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 12px; border-radius: 12px; border: 1.5px solid #16181D; background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+        <p style="margin: 0">Marked as a new idea, not linked to an earlier recap.</p>
+        <button onClick="{{ unlink }}" style="min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #16181D; background: #fff; font-size: 13px; font-weight: 600">Undo</button>
+      </div>
+    </sc-if>
+  </div>
+  <div style="padding: 12px 16px 12px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; gap: 10px">
+      <button onClick="{{ holdCur }}" style="flex: 1; height: 48px; border-radius: 24px; border: 1.5px solid #16181D; background: #fff; font-size: 15px; font-weight: 600">Put on hold</button>
+      <button onClick="{{ addToBrief }}" style="flex: 1; height: 48px; border-radius: 24px; border: 0; background: #16181D; color: #fff; font-size: 15px; font-weight: 600">Add to To discuss</button>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #4A505A; text-align: center">It goes on the agenda of your next meeting.</p>
+  </div>
+</div>
+</sc-if>
+
+<!-- LEFTOVERS -->
+<sc-if value="{{ isLeft }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="padding: 16px 16px 0">
+    <button onClick="{{ goTail }}" style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: 600">← Ideas on the tail</button>
+  </div>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 8px">
+    <h1 style="margin: 0 0 6px; font-size: 22px; font-weight: 700">{{ leftTitle }}</h1>
+    <p style="margin: 0 0 10px; color: #4A505A">By default they stay on the tail. Choose for each one:</p>
+    <ul style="list-style: none; margin: 0 0 14px; padding: 12px; border-radius: 12px; background: #E6E9EE; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+      <li><strong>Process now:</strong> open it, fill it in and add it to To discuss for this meeting.</li>
+      <li><strong>On hold:</strong> not for now. It waits in the cloud and comes back to the tail when you choose.</li>
+      <li><strong>Leave on tail:</strong> keep it in sight for the next meeting.</li>
+    </ul>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{ leftIdeas }}" as="item" hint-placeholder-count="3">
+        <div style="padding: 12px; border-radius: 12px; border: 1.5px solid #C9CED6; background: #fff; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="width: 14px; height: 14px; box-sizing: border-box; border: 1.5px solid #16181D; border-radius: 2px; background: {{ item.bg }}"></span>
+            <span style="font-size: 15px; font-weight: 600">{{ item.title }}</span>
+            <span style="font-size: 12px; color: #4A505A">{{ item.supNote }}</span>
+          </div>
+          <div style="display: flex; gap: 6px">
+            <button onClick="{{ item.open }}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 1.5px solid #16181D; background: #fff; font-size: 13px; font-weight: 600">Process now</button>
+            <button onClick="{{ item.pickCloud }}" aria-pressed="{{ item.cloudOn }}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 1.5px solid #16181D; background: {{ item.cloudBg }}; color: {{ item.cloudFg }}; font-size: 13px; font-weight: 600">On hold</button>
+            <button onClick="{{ item.pickLeave }}" aria-pressed="{{ item.leaveOn }}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 1.5px solid #16181D; background: {{ item.leaveBg }}; color: {{ item.leaveFg }}; font-size: 13px; font-weight: 600">Leave on tail</button>
+          </div>
+          <sc-if value="{{ item.cloudOn }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 12px; color: #4A505A">Bring it back to the tail in</span>
+              <div style="display: flex; gap: 6px">
+                <sc-for list="{{ item.backs }}" as="b" hint-placeholder-count="3">
+                  <button onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" style="flex: 1; min-height: 44px; border-radius: 22px; border: {{ b.bw }} solid #16181D; background: #fff; font-size: 13px; font-weight: {{ b.fw }}">{{ b.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="padding: 12px 16px 16px">
+    <button onClick="{{ confirmLeft }}" style="width: 100%; height: 48px; border-radius: 24px; border: 0; background: #16181D; color: #fff; font-size: 15px; font-weight: 600">Confirm and see To discuss</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- BRIEF -->
+<sc-if value="{{ isBrief }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 24px 16px 16px">
+  <span style="display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 12px; background: #16181D; color: #fff; font-size: 12px; font-weight: 600">Before the meeting</span>
+  <h1 style="margin: 0 0 4px; font-size: 22px; font-weight: 700">To discuss · meeting 17 Nov</h1>
+  <p style="margin: 0 0 14px; color: #4A505A">Your agenda for the next meeting: the ideas you chose to discuss, each with its question. Only for you, never shared.</p>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <sc-for list="{{ briefIdeas }}" as="item" hint-placeholder-count="3">
+      <div style="padding: 14px; border-radius: 12px; border: 1.5px solid #C9CED6; background: #fff; display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 700">{{ item.n }}. {{ item.title }}</h2>
+        <p style="margin: 0; color: #343944">{{ item.body }}</p>
+        <sc-if value="{{ item.isLinked }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ item.openLink }}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: #343944; color: #fff; font-size: 13px; font-weight: 600">Builds on: campus, students, rector</button>
+        </sc-if>
+        <button onClick="{{ item.toTail }}" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font-size: 13px; text-decoration: underline; color: #343944">Move back to the tail</button>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ briefEmpty }}" hint-placeholder-val="{{ false }}">
+    <p style="margin: 8px 0; padding: 20px; border-radius: 12px; border: 1.5px dashed #6B727D; color: #4A505A; text-align: center">Nothing to discuss yet. Open the tail and add an idea.</p>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- RECAPS LIST -->
+<sc-if value="{{ isRecaps }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 24px 16px 16px">
+  <span style="display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 12px; background: #16181D; color: #fff; font-size: 12px; font-weight: 600">After the meeting</span>
+  <h1 style="margin: 0 0 4px; font-size: 22px; font-weight: 700">Recaps</h1>
+  <p style="margin: 0 0 14px; color: #4A505A">What you and your supervisor agreed after each meeting. Newest first.</p>
+  <div style="display: flex; gap: 16px; margin-bottom: 14px; font-size: 12px; color: #4A505A">
+    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid #B4BAC4; background: #DDE2E8"></span>Approved</span>
+    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 4px; border: 1.5px dashed #6B727D; background: #fff"></span>Draft, waiting or rejected</span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px">
+    <label for="f-q" style="font-size: 13px; font-weight: 600">Search ideas in your recaps</label>
+    <input id="f-q" type="search" placeholder="e.g. campus, corpus" value="{{ q }}" onChange="{{ setQ }}" style="height: 48px; box-sizing: border-box; padding: 0 16px; border-radius: 24px; border: 1.5px solid #6B727D; background: #fff">
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <sc-for list="{{ recapRows }}" as="r" hint-placeholder-count="4">
+      <button onClick="{{ r.open }}" style="padding: 14px; border-radius: 12px; border: 1.5px {{ r.rowLine }} {{ r.rowBorder }}; background: {{ r.rowBg }}; text-align: left; display: flex; flex-direction: column; gap: 6px">
+        <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="font-size: 15px; font-weight: 700">{{ r.title }}</span>
+          <span style="padding: 3px 10px; border-radius: 12px; border: 1.5px {{ r.pillLine }} #16181D; font-size: 12px; font-weight: 600">{{ r.status }}</span>
+        </span>
+        <span style="color: #4A505A; font-size: 13px">{{ r.sub }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <sc-if value="{{ noRecaps }}" hint-placeholder-val="{{ false }}">
+    <p style="margin: 8px 0; color: #4A505A">No recap mentions that. Try another word.</p>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- RECAP DETAIL -->
+<sc-if value="{{ isRecap }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="padding: 16px 16px 0">
+    <button onClick="{{ recapBack }}" style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: 600">← {{ recapBackLabel }}</button>
+  </div>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 8px">
+    <h1 style="margin: 0 0 8px; font-size: 22px; font-weight: 700">Recap · {{ recap.title }}</h1>
+    <span style="display: inline-block; padding: 3px 10px; border-radius: 12px; border: 1.5px solid #16181D; background: #fff; font-size: 12px; font-weight: 600">{{ recap.approved }}</span>
+    <ol style="list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{ recap.points }}" as="p" hint-placeholder-count="4">
+        <li style="padding: 12px; border-radius: 10px; background: {{ p.bg }}; color: {{ p.fg }}; font-weight: {{ p.fw }}">{{ p.n }}. {{ p.text }}</li>
+      </sc-for>
+    </ol>
+    <sc-if value="{{ recapFromBrief }}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 14px 0 0; font-size: 13px; color: #4A505A">Opened from To discuss: “{{ linkedTitle }}” grew from point 2.</p>
+    </sc-if>
+    <sc-if value="{{ usedVersion }}" hint-placeholder-val="{{ false }}">
+      <p role="status" style="margin: 14px 0 0; padding: 12px; border-radius: 10px; border: 1.5px solid #16181D; background: #fff">Point 2 will open your next recap as the starting version.</p>
+    </sc-if>
+  </div>
+  <sc-if value="{{ showUseVersion }}" hint-placeholder-val="{{ false }}">
+    <div style="padding: 12px 16px 16px">
+      <button onClick="{{ useVersion }}" style="width: 100%; height: 48px; border-radius: 24px; border: 0; background: #16181D; color: #fff; font-size: 15px; font-weight: 600">Use this version in the next recap</button>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- RECAP DRAFT -->
+<sc-if value="{{ isDraft }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="padding: 16px 16px 0">
+    <button onClick="{{ goKite }}" style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: 600">← Kite</button>
+  </div>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 8px">
+    <h1 style="margin: 0 0 4px; font-size: 22px; font-weight: 700">Recap · meeting 17 Nov</h1>
+    <p style="margin: 0 0 14px; color: #4A505A">{{ recapSource }} Filo found {{ pointCount }} points. Accept the ones that are right and discard the rest; only accepted points are sent.</p>
+    <sc-if value="{{ isRejected }}" hint-placeholder-val="{{ false }}">
+      <p role="status" style="margin: 0 0 12px; padding: 12px; border-radius: 12px; border: 1.5px dashed #16181D; background: #fff"><strong>Your supervisor rejected this recap.</strong> Read the comments, review the points and send it again.</p>
+    </sc-if>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{ points }}" as="p" hint-placeholder-count="5">
+        <div style="padding: 12px; border-radius: 12px; border: 1.5px solid #C9CED6; background: #fff; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-weight: 600">{{ p.n }}. {{ p.text }}</span>
+          <div style="display: flex; gap: 8px">
+            <button onClick="{{ p.setA }}" aria-pressed="{{ p.aOn }}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 1.5px solid #16181D; background: {{ p.aBg }}; color: {{ p.aFg }}; font-size: 13px; font-weight: 600">Accept</button>
+            <button onClick="{{ p.setR }}" aria-pressed="{{ p.rOn }}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 1.5px solid #16181D; background: {{ p.rBg }}; color: {{ p.rFg }}; font-size: 13px; font-weight: 600">Discard</button>
+          </div>
+          <sc-if value="{{ p.hasComment }}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; padding: 8px 10px; border-radius: 8px; background: #343944; color: #fff; font-size: 13px">Supervisor: {{ p.supComment }}</p>
+          </sc-if>
+          <button onClick="{{ p.cycle }}" style="align-self: flex-start; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px dashed #16181D; background: #fff; font-size: 13px">Filo suggests: <strong>{{ p.dest }}</strong> · change</button>
+        </div>
+      </sc-for>
+      <div style="padding: 12px; border-radius: 12px; border: 1.5px solid #16181D; background: #E6E9EE; display: flex; align-items: center; gap: 10px">
+        <p style="margin: 0; flex: 1">{{ confText }}</p>
+        <sc-if value="{{ confOpen }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ addConf }}" style="min-height: 44px; padding: 0 18px; border-radius: 22px; border: 0; background: #16181D; color: #fff; font-size: 13px; font-weight: 600">Add</button>
+        </sc-if>
+      </div>
+      <button onClick="{{ openCloudRecap }}" style="min-height: 48px; border-radius: 24px; border: 1.5px solid #16181D; background: #fff; font-size: 14px; font-weight: 600">+ Bring back an earlier idea</button>
+    </div>
+  </div>
+  <div style="padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+    <p role="status" style="margin: 0; font-size: 13px; color: #4A505A; text-align: center">{{ sendHint }}</p>
+    <button onClick="{{ sendRecap }}" disabled="{{ sendDisabled }}" style="width: 100%; height: 48px; border-radius: 24px; border: 0; background: {{ sendBg }}; color: {{ sendFg }}; font-size: 15px; font-weight: 600">Send to supervisor</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- SENT -->
+<sc-if value="{{ isSent }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="flex: 1; padding: 72px 24px 0; display: flex; flex-direction: column; gap: 12px">
+    <span style="align-self: flex-start; padding: 3px 10px; border-radius: 12px; border: 1.5px dashed #16181D; font-size: 12px; font-weight: 600">Waiting for approval</span>
+    <h1 style="margin: 0; font-size: 26px; font-weight: 700">Recap sent to your supervisor</h1>
+    <p style="margin: 0; color: #343944; font-size: 15px">The string goes slack until they answer. You will see what they changed, point by point, as soon as they approve.</p>
+  </div>
+  <div style="padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+    <button onClick="{{ goSup }}" style="width: 100%; height: 48px; border-radius: 24px; border: 1.5px solid #16181D; background: #fff; font-size: 15px; font-weight: 600">Open supervisor's view</button>
+    <button onClick="{{ goKite }}" style="width: 100%; height: 48px; border-radius: 24px; border: 0; background: #16181D; color: #fff; font-size: 15px; font-weight: 600">Back to the kite</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- VOICE RECAP: RECORD -->
+<sc-if value="{{ isRec }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="padding: 16px 16px 0">
+    <button onClick="{{ goKite }}" style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: 600">← Kite</button>
+  </div>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+    <h1 style="margin: 0; font-size: 22px; font-weight: 700">Voice recap</h1>
+    <p style="margin: 0; color: #4A505A">Say what you agreed, on the way out of the meeting. Filo lists the points and you check them before anything is sent.</p>
+    <div style="margin-top: 12px; padding: 36px 16px; border-radius: 16px; border: 1.5px solid #C9CED6; background: #fff; display: flex; flex-direction: column; align-items: center; gap: 14px">
+      <button onClick="{{ recToggle }}" aria-label="{{ recLabel }}" style="width: 112px; height: 112px; padding: 0; border-radius: 56px; border: 1.5px solid #16181D; background: #fff; display: flex; align-items: center; justify-content: center">
+        <span style="width: 44px; height: 44px; box-sizing: border-box; border: 1.5px solid #16181D; border-radius: {{ recRadius }}; background: {{accent}}"></span>
+      </button>
+      <p role="status" style="margin: 0; font-size: 15px; font-weight: 600">{{ recLabel }}</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="f-recap-file" style="font-size: 13px; font-weight: 600">Or add a photo or video of your notes</label>
+      <input id="f-recap-file" type="file" accept="image/*,video/*" onChange="{{ pickRecapFile }}" style="min-height: 44px; box-sizing: border-box; padding: 9px 10px; border-radius: 10px; border: 1.5px dashed #6B727D; background: #fff; font-size: 13px">
+    </div>
+    <sc-if value="{{ recapM.has }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 12px; border-radius: 12px; border: 1.5px solid #16181D; background: #fff; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-weight: 600">{{ recapM.label }}</span>
+        <sc-if value="{{ recapM.isAudio }}" hint-placeholder-val="{{ false }}">
+          <audio controls src="{{ recapM.url }}" style="width: 100%"></audio>
+        </sc-if>
+        <sc-if value="{{ recapM.isImage }}" hint-placeholder-val="{{ false }}">
+          <img src="{{ recapM.url }}" alt="{{ recapM.name }}" style="width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px">
+        </sc-if>
+        <sc-if value="{{ recapM.isVideo }}" hint-placeholder-val="{{ false }}">
+          <video controls src="{{ recapM.url }}" style="width: 100%; max-height: 140px; border-radius: 8px"></video>
+        </sc-if>
+        <sc-if value="{{ recapM.hasNote }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 12px; color: #4A505A">{{ recapM.note }}</p>
+        </sc-if>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #4A505A">Prototype: Filo does not transcribe yet, so the points on the next screen are a sample recap.</p>
+      <button onClick="{{ seePoints }}" style="flex: none; height: 48px; border-radius: 24px; border: 0; background: #16181D; color: #fff; font-size: 15px; font-weight: 600">See the points Filo found</button>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<!-- SUPERVISOR'S VIEW -->
+<sc-if value="{{ isSup }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="padding: 14px 16px; background: #343944; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 15px; font-weight: 700">Supervisor's view</span>
+      <span style="font-size: 12px; color: #D5D9E0">What your supervisor sees</span>
+    </div>
+    <button onClick="{{ goKite }}" style="min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #fff; background: none; color: #fff; font-size: 13px; font-weight: 600">Back to Chiara</button>
+  </div>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 8px">
+    <h1 style="margin: 0 0 4px; font-size: 22px; font-weight: 700">Recap from Chiara</h1>
+    <p style="margin: 0 0 14px; color: #4A505A">Meeting 17 Nov. Edit a point or leave a comment if something is off, then confirm. Reject to ask for a new version.</p>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{ supPoints }}" as="p" hint-placeholder-count="5">
+        <div style="padding: 12px; border-radius: 12px; border: 1.5px solid #C9CED6; background: #fff; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; color: #4A505A">Point {{ p.n }} · {{ p.mark }}</span>
+          <input aria-label="{{ p.textLabel }}" value="{{ p.text }}" onChange="{{ p.setText }}" style="height: 44px; box-sizing: border-box; padding: 0 10px; border-radius: 8px; border: 1.5px solid #6B727D; background: #fff; font-weight: 600">
+          <input aria-label="{{ p.commentLabel }}" placeholder="Add a comment (optional)" value="{{ p.comment }}" onChange="{{ p.setComment }}" style="height: 44px; box-sizing: border-box; padding: 0 10px; border-radius: 8px; border: 1.5px dashed #6B727D; background: #fff; font-size: 13px">
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; gap: 10px">
+      <button onClick="{{ rejectSup }}" style="flex: 1; height: 48px; border-radius: 24px; border: 1.5px dashed #16181D; background: #fff; font-size: 15px; font-weight: 600">Reject recap</button>
+      <button onClick="{{ confirmSup }}" style="flex: 1; height: 48px; border-radius: 24px; border: 0; background: #16181D; color: #fff; font-size: 15px; font-weight: 600">Confirm recap</button>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #4A505A; text-align: center">Either way, Chiara gets a notification with what you changed.</p>
+  </div>
+</div>
+</sc-if>
+
+<!-- WHAT CHANGED -->
+<sc-if value="{{ isChanged }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px 16px 8px">
+    <div style="padding: 12px 14px; border-radius: 12px; border: 1.5px solid #16181D; background: #E6E9EE; margin-bottom: 16px">
+      <p style="margin: 0; font-weight: 700">Your supervisor approved the recap</p>
+      <p style="margin: 2px 0 0; font-size: 13px; color: #343944">{{ changeSummary }}</p>
+    </div>
+    <h1 style="margin: 0 0 12px; font-size: 22px; font-weight: 700">What changed</h1>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{ changes }}" as="c" hint-placeholder-count="2">
+        <div style="padding: 12px; border-radius: 12px; border: 1.5px solid #C9CED6; background: #fff; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; color: #4A505A">{{ c.label }}</span>
+          <sc-if value="{{ c.isEdit }}" hint-placeholder-val="{{ true }}">
+            <s style="color: #4A505A">{{ c.old }}</s>
+            <p style="margin: 0; padding: 10px 12px; border-radius: 8px; background: #DDE2E8; font-weight: 600">{{ c.now }}</p>
+          </sc-if>
+          <sc-if value="{{ c.isComment }}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; padding: 10px 12px; border-radius: 8px; background: #343944; color: #fff; font-weight: 600">{{ c.now }}</p>
+            <span style="font-size: 13px; color: #4A505A">Added to the tail as “{{ c.tailTitle }}”</span>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: 14px 0 0; color: #4A505A">{{ restLine }}</p>
+    <sc-if value="{{ hasPlaced }}" hint-placeholder-val="{{ true }}">
+      <h2 style="margin: 22px 0 10px; font-size: 17px; font-weight: 700">Every task found its place</h2>
+      <div style="display: flex; flex-direction: column; border-radius: 12px; border: 1.5px solid #C9CED6; background: #fff; padding: 0 12px">
+        <sc-for list="{{ placed }}" as="t" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: {{ t.line }} solid #DDE2E8">
+            <span style="font-weight: 600">{{ t.text }}</span>
+            <span style="flex: none; padding: 3px 10px; border-radius: 12px; border: 1.5px solid #16181D; font-size: 12px; font-weight: 600">{{ t.dest }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+  <div style="padding: 12px 16px 16px">
+    <button onClick="{{ goKite }}" style="width: 100%; height: 48px; border-radius: 24px; border: 0; background: #16181D; color: #fff; font-size: 15px; font-weight: 600">Back to the kite</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- TAB BAR -->
+<sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Sections" style="display: flex; height: 72px; background: #fff; border-top: 1px solid #C9CED6">
+  <button onClick="{{ goBrief }}" aria-current="{{ briefCur }}" style="flex: 1; padding: 0; border: 0; border-top: 3px solid {{ briefBar }}; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: {{ briefW }}">
+    <svg aria-hidden="true" viewBox="0 0 20 20" style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round"><path d="M3 4 H17 V13.5 H9.5 L6 17 V13.5 H3 Z M6.5 7.5 H13.5 M6.5 10 H11"></path></svg>To discuss
+    <span style="font-size: 11px; font-weight: 500; color: #4A505A">Before the meeting</span>
+  </button>
+  <button onClick="{{ goKite }}" aria-current="{{ kiteCur }}" style="flex: 1; padding: 0; border: 0; border-top: 3px solid {{ kiteBar }}; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: {{ kiteW }}">
+    <svg aria-hidden="true" viewBox="0 0 20 20" style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round"><path d="M10 2 L15 8 L10 18 L5 8 Z"></path></svg>Kite
+    <span style="font-size: 11px; font-weight: 500; color: #4A505A">Home</span>
+  </button>
+  <button onClick="{{ goRecaps }}" aria-current="{{ recapsCur }}" style="flex: 1; padding: 0; border: 0; border-top: 3px solid {{ recapsBar }}; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: {{ recapsW }}">
+    <svg aria-hidden="true" viewBox="0 0 20 20" style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round"><path d="M7.5 3.5 H5 V17.5 H15 V3.5 H12.5 M7.5 2.5 H12.5 V5 H7.5 Z M7.5 11 L9.3 12.8 L12.8 8.8"></path></svg>Recaps
+    <span style="font-size: 11px; font-weight: 500; color: #4A505A">After the meeting</span>
+  </button>
+</nav>
+</sc-if>
+
+<!-- SHEET: RECAP SUGGESTION -->
+<sc-if value="{{ sheetRecap }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end">
+  <button onClick="{{ closeSheet }}" aria-label="Close" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(22,24,29,0.5)"></button>
+  <div role="dialog" aria-label="Suggested recap" style="position: relative; padding: 20px 16px 20px; border-radius: 20px 20px 0 0; background: #fff; display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 12px; color: #4A505A">Suggested by Filo · from the recap</span>
+    <h2 style="margin: 0; font-size: 20px; font-weight: 700">Recap · meeting 3 Nov</h2>
+    <span style="align-self: flex-start; padding: 3px 10px; border-radius: 12px; border: 1.5px solid #16181D; font-size: 12px; font-weight: 600">Approved by your supervisor on 4 Nov</span>
+    <p style="margin: 4px 0; padding: 12px; border-radius: 10px; background: #DDE2E8; font-weight: 600">2. Campus, students, rector: analyse the internal debate at the university, starting from the student newspaper</p>
+    <p style="margin: 0; color: #4A505A; font-size: 13px">Is your new idea a development of this one?</p>
+    <div style="display: flex; gap: 8px">
+      <button onClick="{{ linkIdea }}" style="flex: 1; height: 48px; border-radius: 24px; border: 0; background: #16181D; color: #fff; font-size: 14px; font-weight: 600">Link to this idea</button>
+      <button onClick="{{ markNew }}" style="flex: 1; height: 48px; border-radius: 24px; border: 1.5px solid #16181D; background: #fff; font-size: 14px; font-weight: 600">It's new</button>
+    </div>
+    <button onClick="{{ openFullRecap }}" style="min-height: 44px; border: 0; background: none; font-size: 13px; text-decoration: underline">Open the full recap</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- SHEET: CLOUD -->
+<sc-if value="{{ sheetCloud }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end">
+  <button onClick="{{ closeSheet }}" aria-label="Close" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(22,24,29,0.5)"></button>
+  <div role="dialog" aria-label="{{ cloudTitle }}" style="position: relative; max-height: 620px; overflow-y: auto; padding: 20px 16px 20px; border-radius: 20px 20px 0 0; background: #fff; display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-size: 20px; font-weight: 700">{{ cloudTitle }}</h2>
+    <p style="margin: 0; color: #4A505A; font-size: 13px">{{ cloudHint }}</p>
+    <sc-for list="{{ cloudIdeas }}" as="item" hint-placeholder-count="2">
+      <div style="padding: 12px; border-radius: 12px; border: 1.5px solid #C9CED6; display: flex; align-items: center; gap: 10px">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-weight: 600">{{ item.title }}</span>
+          <span style="font-size: 12px; color: #4A505A">Back on the tail in {{ item.back }}</span>
+        </div>
+        <button onClick="{{ item.act }}" style="min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #16181D; background: #fff; font-size: 13px; font-weight: 600">{{ cloudActLabel }}</button>
+      </div>
+    </sc-for>
+    <sc-if value="{{ cloudEmpty }}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; padding: 20px; border-radius: 12px; border: 1.5px dashed #6B727D; color: #4A505A; text-align: center">The cloud is empty.</p>
+    </sc-if>
+    <button onClick="{{ closeSheet }}" style="height: 48px; border-radius: 24px; border: 0; background: #16181D; color: #fff; font-size: 15px; font-weight: 600">Done</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- SHEET: RECORD -->
+<sc-if value="{{ sheetRecord }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end">
+  <button onClick="{{ closeSheet }}" aria-label="Close" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(22,24,29,0.5)"></button>
+  <div role="dialog" aria-label="Record idea" style="position: relative; max-height: 780px; overflow-y: auto; padding: 20px 16px 20px; border-radius: 20px 20px 0 0; background: #fff; display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font-size: 20px; font-weight: 700">Record idea</h2>
+    <p style="margin: 0; color: #4A505A; font-size: 13px">A few keywords are enough. You fill in the rest when you prepare To discuss.</p>
+    <div style="display: flex; gap: 8px">
+      <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="3">
+        <button onClick="{{ k.pick }}" aria-pressed="{{ k.on }}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 1.5px solid #16181D; background: {{ k.bg }}; color: {{ k.fg }}; font-size: 13px; font-weight: 600">{{ k.label }}</button>
+      </sc-for>
+    </div>
+    <sc-if value="{{ kindVoice }}" hint-placeholder-val="{{ true }}">
+      <button onClick="{{ ideaRecToggle }}" style="min-height: 48px; border-radius: 24px; border: 1.5px solid #16181D; background: #fff; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px">
+        <span aria-hidden="true" style="width: 14px; height: 14px; box-sizing: border-box; border: 1.5px solid #16181D; border-radius: {{ ideaRecRadius }}; background: {{accent}}"></span>{{ ideaRecLabel }}
+      </button>
+    </sc-if>
+    <sc-if value="{{ kindPhoto }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <label for="f-idea-file" style="font-size: 13px; font-weight: 600">Photo or video</label>
+        <input id="f-idea-file" type="file" accept="image/*,video/*" onChange="{{ pickIdeaFile }}" style="min-height: 44px; box-sizing: border-box; padding: 9px 10px; border-radius: 10px; border: 1.5px dashed #6B727D; background: #fff; font-size: 13px">
+      </div>
+    </sc-if>
+    <sc-if value="{{ draftM.has }}" hint-placeholder-val="{{ false }}">
+      <div style="padding: 12px; border-radius: 12px; border: 1.5px solid #16181D; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="font-weight: 600">{{ draftM.label }}</span>
+          <button onClick="{{ clearDraftMedia }}" style="min-height: 44px; padding: 0 12px; border: 0; background: none; font-size: 13px; text-decoration: underline">Remove</button>
+        </div>
+        <sc-if value="{{ draftM.isAudio }}" hint-placeholder-val="{{ false }}">
+          <audio controls src="{{ draftM.url }}" style="width: 100%"></audio>
+        </sc-if>
+        <sc-if value="{{ draftM.isImage }}" hint-placeholder-val="{{ false }}">
+          <img src="{{ draftM.url }}" alt="{{ draftM.name }}" style="width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px">
+        </sc-if>
+        <sc-if value="{{ draftM.isVideo }}" hint-placeholder-val="{{ false }}">
+          <video controls src="{{ draftM.url }}" style="width: 100%; max-height: 140px; border-radius: 8px"></video>
+        </sc-if>
+        <sc-if value="{{ draftM.hasNote }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 12px; color: #4A505A">{{ draftM.note }}</p>
+        </sc-if>
+      </div>
+    </sc-if>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="f-new" style="font-size: 13px; font-weight: 600">Keywords</label>
+      <input id="f-new" placeholder="e.g. alumni interviews" value="{{ draftKw }}" onChange="{{ setDraftKw }}" style="height: 48px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; border: 1.5px solid #6B727D; background: #fff; font-size: 16px">
+    </div>
+    <button onClick="{{ saveIdea }}" disabled="{{ saveDisabled }}" style="height: 48px; border-radius: 24px; border: 0; background: {{ saveBg }}; color: {{ saveFg }}; font-size: 15px; font-weight: 600">Add to the tail</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- TOAST -->
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; top: 12px; padding: 12px 14px; border-radius: 12px; background: #16181D; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px rgba(22,24,29,0.25)">{{ toast }}</div>
+</sc-if>
+
+</div>
+</template>
+<script>!function(){var n,l,t,u,i,o,r,e,f,c,s,a,h,p=65536,v=1<<17,d={},y=[],w=/acit|ex(?:s|g|n|p|$)|rph|grid|ows|mnc|ntw|ine[ch]|zoo|^ord|itera/i,_=Array.isArray;function g(n,l){for(var t in l)n[t]=l[t];return n}function m(n){n&&n.parentNode&&n.parentNode.removeChild(n)}function b(l,t,u){var i,o,r,e={};for(r in t)"key"==r?i=t[r]:"ref"==r?o=t[r]:e[r]=t[r];if(arguments.length>2&&(e.children=arguments.length>3?n.call(arguments,2):u),"function"==typeof l&&null!=l.defaultProps)for(r in l.defaultProps)void 0===e[r]&&(e[r]=l.defaultProps[r]);return k(l,e,i,o,null)}function k(n,u,i,o,r){var e={type:n,props:u,key:i,ref:o,__k:null,__:null,__b:0,__e:null,__d:void 0,__c:null,constructor:void 0,__v:null==r?++t:r,__i:-1,__u:0};return null==r&&null!=l.vnode&&l.vnode(e),e}function C(n){return n.children}function x(n,l){this.props=n,this.context=l}function S(n,l){if(null==l)return n.__?S(n.__,n.__i+1):null;for(var t;l<n.__k.length;l++)if(null!=(t=n.__k[l])&&null!=t.__e)return t.__e;return"function"==typeof n.type?S(n):null}function M(n){var l,t;if(null!=(n=n.__)&&null!=n.__c){for(n.__e=n.__c.base=null,l=0;l<n.__k.length;l++)if(null!=(t=n.__k[l])&&null!=t.__e){n.__e=n.__c.base=t.__e;break}return M(n)}}function P(n){(!n.__d&&(n.__d=!0)&&i.push(n)&&!$.__r++||o!==l.debounceRendering)&&((o=l.debounceRendering)||r)($)}function $(){var n,t,u,o,r,f,c,s;for(i.sort(e);n=i.shift();)n.__d&&(t=i.length,o=void 0,f=(r=(u=n).__v).__e,c=[],s=[],u.__P&&((o=g({},r)).__v=r.__v+1,l.vnode&&l.vnode(o),O(u.__P,o,r,u.__n,u.__P.namespaceURI,32&r.__u?[f]:null,c,null==f?S(r):f,!!(32&r.__u),s),o.__v=r.__v,o.__.__k[o.__i]=o,V(c,o,s),o.__e!=f&&M(o)),i.length>t&&i.sort(e));$.__r=0}function I(n,l,t,u,i,o,r,e,f,c,s){var a,h,v,w,_,g=u&&u.__k||y,m=l.length;for(t.__d=f,A(t,l,g),f=t.__d,a=0;a<m;a++)null!=(v=t.__k[a])&&(h=-1===v.__i?d:g[v.__i]||d,v.__i=a,O(n,v,h,i,o,r,e,f,c,s),w=v.__e,v.ref&&h.ref!=v.ref&&(h.ref&&z(h.ref,null,v),s.push(v.ref,v.__c||w,v)),null==_&&null!=w&&(_=w),v.__u&p||h.__k===v.__k?f=E(v,f,n):"function"==typeof v.type&&void 0!==v.__d?f=v.__d:w&&(f=w.nextSibling),v.__d=void 0,v.__u&=-196609);t.__d=f,t.__e=_}function A(n,l,t){var u,i,o,r,e,f=l.length,c=t.length,s=c,a=0;for(n.__k=[],u=0;u<f;u++)null!=(i=l[u])&&"boolean"!=typeof i&&"function"!=typeof i?(r=u+a,(i=n.__k[u]="string"==typeof i||"number"==typeof i||"bigint"==typeof i||i.constructor==String?k(null,i,null,null,null):_(i)?k(C,{children:i},null,null,null):void 0===i.constructor&&i.__b>0?k(i.type,i.props,i.key,i.ref?i.ref:null,i.__v):i).__=n,i.__b=n.__b+1,o=null,-1!==(e=i.__i=F(i,t,r,s))&&(s--,(o=t[e])&&(o.__u|=v)),null==o||null===o.__v?(-1==e&&a--,"function"!=typeof i.type&&(i.__u|=p)):e!==r&&(e==r-1?a--:e==r+1?a++:(e>r?a--:a++,i.__u|=p))):i=n.__k[u]=null;if(s)for(u=0;u<c;u++)null!=(o=t[u])&&0==(o.__u&v)&&(o.__e==n.__d&&(n.__d=S(o)),N(o,o))}function E(n,l,t){var u,i;if("function"==typeof n.type){for(u=n.__k,i=0;u&&i<u.length;i++)u[i]&&(u[i].__=n,l=E(u[i],l,t));return l}n.__e!=l&&(l&&n.type&&!t.contains(l)&&(l=S(n)),t.insertBefore(n.__e,l||null),l=n.__e);do{l=l&&l.nextSibling}while(null!=l&&8===l.nodeType);return l}function F(n,l,t,u){var i=n.key,o=n.type,r=t-1,e=t+1,f=l[t];if(null===f||f&&i==f.key&&o===f.type&&0==(f.__u&v))return t;if(u>(null!=f&&0==(f.__u&v)?1:0))for(;r>=0||e<l.length;){if(r>=0){if((f=l[r])&&0==(f.__u&v)&&i==f.key&&o===f.type)return r;r--}if(e<l.length){if((f=l[e])&&0==(f.__u&v)&&i==f.key&&o===f.type)return e;e++}}return-1}function H(n,l,t){"-"===l[0]?n.setProperty(l,null==t?"":t):n[l]=null==t?"":"number"!=typeof t||w.test(l)?t:t+"px"}function L(n,l,t,u,i){var o;n:if("style"===l)if("string"==typeof t)n.style.cssText=t;else{if("string"==typeof u&&(n.style.cssText=u=""),u)for(l in u)t&&l in t||H(n.style,l,"");if(t)for(l in t)u&&t[l]===u[l]||H(n.style,l,t[l])}else if("o"===l[0]&&"n"===l[1])o=l!==(l=l.replace(/(PointerCapture)$|Capture$/i,"$1")),l=l.toLowerCase()in n||"onFocusOut"===l||"onFocusIn"===l?l.toLowerCase().slice(2):l.slice(2),n.l||(n.l={}),n.l[l+o]=t,t?u?t.t=u.t:(t.t=f,n.addEventListener(l,o?s:c,o)):n.removeEventListener(l,o?s:c,o);else{if("http://www.w3.org/2000/svg"==i)l=l.replace(/xlink(H|:h)/,"h").replace(/sName$/,"s");else if("width"!=l&&"height"!=l&&"href"!=l&&"list"!=l&&"form"!=l&&"tabIndex"!=l&&"download"!=l&&"rowSpan"!=l&&"colSpan"!=l&&"role"!=l&&"popover"!=l&&l in n)try{n[l]=null==t?"":t;break n}catch(n){}"function"==typeof t||(null==t||!1===t&&"-"!==l[4]?n.removeAttribute(l):n.setAttribute(l,"popover"==l&&1==t?"":t))}}function T(n){return function(t){if(this.l){var u=this.l[t.type+n];if(null==t.u)t.u=f++;else if(t.u<u.t)return;return u(l.event?l.event(t):t)}}}function O(n,t,u,i,o,r,e,f,c,s){var a,h,p,v,d,y,w,m,b,k,S,M,P,$,A,E,F=t.type;if(void 0!==t.constructor)return null;128&u.__u&&(c=!!(32&u.__u),r=[f=t.__e=u.__e]),(a=l.__b)&&a(t);n:if("function"==typeof F)try{if(m=t.props,b="prototype"in F&&F.prototype.render,k=(a=F.contextType)&&i[a.__c],S=a?k?k.props.value:a.__:i,u.__c?w=(h=t.__c=u.__c).__=h.__E:(b?t.__c=h=new F(m,S):(t.__c=h=new x(m,S),h.constructor=F,h.render=R),k&&k.sub(h),h.props=m,h.state||(h.state={}),h.context=S,h.__n=i,p=h.__d=!0,h.__h=[],h._sb=[]),b&&null==h.__s&&(h.__s=h.state),b&&null!=F.getDerivedStateFromProps&&(h.__s==h.state&&(h.__s=g({},h.__s)),g(h.__s,F.getDerivedStateFromProps(m,h.__s))),v=h.props,d=h.state,h.__v=t,p)b&&null==F.getDerivedStateFromProps&&null!=h.componentWillMount&&h.componentWillMount(),b&&null!=h.componentDidMount&&h.__h.push(h.componentDidMount);else{if(b&&null==F.getDerivedStateFromProps&&m!==v&&null!=h.componentWillReceiveProps&&h.componentWillReceiveProps(m,S),!h.__e&&(null!=h.shouldComponentUpdate&&!1===h.shouldComponentUpdate(m,h.__s,S)||t.__v===u.__v)){for(t.__v!==u.__v&&(h.props=m,h.state=h.__s,h.__d=!1),t.__e=u.__e,t.__k=u.__k,t.__k.some(function(n){n&&(n.__=t)}),M=0;M<h._sb.length;M++)h.__h.push(h._sb[M]);h._sb=[],h.__h.length&&e.push(h);break n}null!=h.componentWillUpdate&&h.componentWillUpdate(m,h.__s,S),b&&null!=h.componentDidUpdate&&h.__h.push(function(){h.componentDidUpdate(v,d,y)})}if(h.context=S,h.props=m,h.__P=n,h.__e=!1,P=l.__r,$=0,b){for(h.state=h.__s,h.__d=!1,P&&P(t),a=h.render(h.props,h.state,h.context),A=0;A<h._sb.length;A++)h.__h.push(h._sb[A]);h._sb=[]}else do{h.__d=!1,P&&P(t),a=h.render(h.props,h.state,h.context),h.state=h.__s}while(h.__d&&++$<25);h.state=h.__s,null!=h.getChildContext&&(i=g(g({},i),h.getChildContext())),b&&!p&&null!=h.getSnapshotBeforeUpdate&&(y=h.getSnapshotBeforeUpdate(v,d)),I(n,_(E=null!=a&&a.type===C&&null==a.key?a.props.children:a)?E:[E],t,u,i,o,r,e,f,c,s),h.base=t.__e,t.__u&=-161,h.__h.length&&e.push(h),w&&(h.__E=h.__=null)}catch(n){if(t.__v=null,c||null!=r){for(t.__u|=c?160:128;f&&8===f.nodeType&&f.nextSibling;)f=f.nextSibling;r[r.indexOf(f)]=null,t.__e=f}else t.__e=u.__e,t.__k=u.__k;l.__e(n,t,u)}else null==r&&t.__v===u.__v?(t.__k=u.__k,t.__e=u.__e):t.__e=j(u.__e,t,u,i,o,r,e,c,s);(a=l.diffed)&&a(t)}function V(n,t,u){t.__d=void 0;for(var i=0;i<u.length;i++)z(u[i],u[++i],u[++i]);l.__c&&l.__c(t,n),n.some(function(t){try{n=t.__h,t.__h=[],n.some(function(n){n.call(t)})}catch(n){l.__e(n,t.__v)}})}function j(t,u,i,o,r,e,f,c,s){var a,h,p,v,y,w,g,b=i.props,k=u.props,C=u.type;if("svg"===C?r="http://www.w3.org/2000/svg":"math"===C?r="http://www.w3.org/1998/Math/MathML":r||(r="http://www.w3.org/1999/xhtml"),null!=e)for(a=0;a<e.length;a++)if((y=e[a])&&"setAttribute"in y==!!C&&(C?y.localName===C:3===y.nodeType)){t=y,e[a]=null;break}if(null==t){if(null===C)return document.createTextNode(k);t=document.createElementNS(r,C,k.is&&k),c&&(l.__m&&l.__m(u,e),c=!1),e=null}if(null===C)b===k||c&&t.data===k||(t.data=k);else{if(e=e&&n.call(t.childNodes),b=i.props||d,!c&&null!=e)for(b={},a=0;a<t.attributes.length;a++)b[(y=t.attributes[a]).name]=y.value;for(a in b)if(y=b[a],"children"==a);else if("dangerouslySetInnerHTML"==a)p=y;else if(!(a in k)){if("value"==a&&"defaultValue"in k||"checked"==a&&"defaultChecked"in k)continue;L(t,a,null,y,r)}for(a in k)y=k[a],"children"==a?v=y:"dangerouslySetInnerHTML"==a?h=y:"value"==a?w=y:"checked"==a?g=y:c&&"function"!=typeof y||b[a]===y||L(t,a,y,b[a],r);if(h)c||p&&(h.__html===p.__html||h.__html===t.innerHTML)||(t.innerHTML=h.__html),u.__k=[];else if(p&&(t.innerHTML=""),I(t,_(v)?v:[v],u,i,o,"foreignObject"===C?"http://www.w3.org/1999/xhtml":r,e,f,e?e[0]:i.__k&&S(i,0),c,s),null!=e)for(a=e.length;a--;)m(e[a]);c||(a="value","progress"===C&&null==w?t.removeAttribute("value"):void 0!==w&&(w!==t[a]||"progress"===C&&!w||"option"===C&&w!==b[a])&&L(t,a,w,b[a],r),a="checked",void 0!==g&&g!==t[a]&&L(t,a,g,b[a],r))}return t}function z(n,t,u){try{if("function"==typeof n){var i="function"==typeof n.__u;i&&n.__u(),i&&null==t||(n.__u=n(t))}else n.current=t}catch(n){l.__e(n,u)}}function N(n,t,u){var i,o;if(l.unmount&&l.unmount(n),(i=n.ref)&&(i.current&&i.current!==n.__e||z(i,null,t)),null!=(i=n.__c)){if(i.componentWillUnmount)try{i.componentWillUnmount()}catch(n){l.__e(n,t)}i.base=i.__P=null}if(i=n.__k)for(o=0;o<i.length;o++)i[o]&&N(i[o],t,u||"function"!=typeof n.type);u||m(n.__e),n.__c=n.__=n.__e=n.__d=void 0}function R(n,l,t){return this.constructor(n,t)}function q(t,u,i){var o,r,e,f;l.__&&l.__(t,u),r=(o="function"==typeof i)?null:i&&i.__k||u.__k,e=[],f=[],O(u,t=(!o&&i||u).__k=b(C,null,[t]),r||d,d,u.namespaceURI,!o&&i?[i]:r?null:u.firstChild?n.call(u.childNodes):null,e,!o&&i?i:r?r.__e:u.firstChild,o,f),V(e,t,f)}n=y.slice,l={__e:function(n,l,t,u){for(var i,o,r;l=l.__;)if((i=l.__c)&&!i.__)try{if((o=i.constructor)&&null!=o.getDerivedStateFromError&&(i.setState(o.getDerivedStateFromError(n)),r=i.__d),null!=i.componentDidCatch&&(i.componentDidCatch(n,u||{}),r=i.__d),r)return i.__E=i}catch(l){n=l}throw n}},t=0,u=function(n){return null!=n&&null==n.constructor},x.prototype.setState=function(n,l){var t;t=null!=this.__s&&this.__s!==this.state?this.__s:this.__s=g({},this.state),"function"==typeof n&&(n=n(g({},t),this.props)),n&&g(t,n),null!=n&&this.__v&&(l&&this._sb.push(l),P(this))},x.prototype.forceUpdate=function(n){this.__v&&(this.__e=!0,n&&this.__h.push(n),P(this))},x.prototype.render=C,i=[],r="function"==typeof Promise?Promise.prototype.then.bind(Promise.resolve()):setTimeout,e=function(n,l){return n.__v.__b-l.__v.__b},$.__r=0,f=0,c=T(!1),s=T(!0),a=0,h={__proto__:null,render:q,hydrate:function n(l,t){q(l,t,n)},createElement:b,h:b,Fragment:C,createRef:function(){return{current:null}},isValidElement:u,Component:x,cloneElement:function(l,t,u){var i,o,r,e,f=g({},l.props);for(r in l.type&&l.type.defaultProps&&(e=l.type.defaultProps),t)"key"==r?i=t[r]:"ref"==r?o=t[r]:f[r]=void 0===t[r]&&void 0!==e?e[r]:t[r];return arguments.length>2&&(f.children=arguments.length>3?n.call(arguments,2):u),k(l.type,f,i||l.key,o||l.ref,null)},createContext:function(n,l){var t={__c:l="__cC"+a++,__:n,Consumer:function(n,l){return n.children(l)},Provider:function(n){var t,u;return this.getChildContext||(t=new Set,(u={})[l]=this,this.getChildContext=function(){return u},this.componentWillUnmount=function(){t=null},this.shouldComponentUpdate=function(n){this.props.value!==n.value&&t.forEach(function(n){n.__e=!0,P(n)})},this.sub=function(n){t.add(n);var l=n.componentWillUnmount;n.componentWillUnmount=function(){t&&t.delete(n),l&&l.call(n)}}),n.children}};return t.Provider.__=t.Consumer.contextType=t},toChildArray:function n(l,t){return t=t||[],null==l||"boolean"==typeof l||(_(l)?l.some(function(l){n(l,t)}):t.push(l)),t},options:l},typeof module<"u"?module.exports=h:self.preact=h}();
+//# sourceMappingURL=preact.min.js.map
+</script>
+<script>
+(function(){
+var h=preact.h, render=preact.render, Fragment=preact.Fragment;
+function DCLogic(props){ this.props=props||{}; this.state={}; }
+DCLogic.prototype.setState=function(p){ this.state=Object.assign({},this.state,typeof p==='function'?p(this.state):p); if(this.__schedule) this.__schedule(); };
+DCLogic.prototype.forceUpdate=function(){ if(this.__schedule) this.__schedule(); };
+var Component=(function(DCLogic){
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      screen: 'welcome', helpFrom: 'welcome', back: 'tail', curId: null, sheet: null, cloudMode: 'home', toast: null,
+      recapStatus: 'none', notif: null, sentOnce: false, recTarget: null, recSecs: 0, recapMedia: null, draftMedia: null, conf: false, choices: {}, recapId: 'r3', recapFrom: 'recaps', hl: false,
+      usedVersion: false, q: '', draftKw: '', draftKind: 'voice note', seq: 1,
+      ideas: [
+        { id: 'a', title: 'local newspapers corpus', source: 'voice note', date: '12 Nov', sup: false, status: 'tail', what: 'Use local newspaper archives as a corpus to study the public debate.', why: 'It adds data from before the reform.', ask: 'Is one newspaper enough?', suggest: true, link: 'none', back: '1 month' },
+        { id: 'b', title: 'Rossi 2024 paper', source: 'typed', date: '15 Nov', sup: false, status: 'tail', what: '', why: '', ask: '', suggest: false, link: 'none', back: '1 month' },
+        { id: 'c', title: 'focus group', source: 'voice note', date: '16 Nov', sup: false, status: 'tail', what: '', why: '', ask: '', suggest: false, link: 'none', back: '1 month' },
+        { id: 'd', title: 'clarify the sample', source: 'from supervisor', date: '4 Nov', sup: true, status: 'tail', what: '', why: '', ask: '', suggest: false, link: 'none', back: '1 month' },
+        { id: 'e', title: 'Interview archive', source: 'typed', date: '8 Nov', sup: false, status: 'brief', what: 'Sort the transcripts by theme before coding.', why: '', ask: 'Which themes come first?', suggest: false, link: 'none', back: '1 month' },
+        { id: 'f', title: 'Mixed methods', source: 'voice note', date: '9 Nov', sup: false, status: 'brief', what: 'Pair the survey with the interviews.', why: '', ask: 'Is there time before spring?', suggest: false, link: 'none', back: '1 month' },
+        { id: 'g', title: 'alumni survey', source: 'typed', date: '21 Oct', sup: false, status: 'cloud', what: '', why: '', ask: '', suggest: false, link: 'none', back: '2 months' },
+        { id: 'h', title: 'archive maps', source: 'voice note', date: '28 Oct', sup: false, status: 'cloud', what: '', why: '', ask: '', suggest: false, link: 'none', back: '1 month' }
+      ],
+      points: [
+        { id: 1, text: 'Go back to campus, students, rector', v: 'a', dest: 'To-do', orig: '', comment: '' },
+        { id: 2, text: 'Local newspapers corpus', v: null, dest: 'To-do', orig: '', comment: '' },
+        { id: 3, text: 'Interview 10 students by December', v: null, dest: 'Calendar', orig: '', comment: '' },
+        { id: 4, text: 'Read John\'s report on the 2022 survey sample', v: null, dest: 'Reading list', orig: '', comment: '' },
+        { id: 5, text: 'Next meeting on 1 December', v: null, dest: 'Calendar', orig: '', comment: '' }
+      ]
+    };
+    this.recaps = {
+      r3: { title: 'meeting 3 Nov', approved: 'Approved by your supervisor on 4 Nov', sub: '4 points · campus, students, rector · literature review', points: ['Finish the literature review by December', 'Campus, students, rector: analyse the internal debate at the university, starting from the student newspaper', 'Revise the interview questions', 'Next meeting in mid-November'] },
+      r20: { title: 'meeting 20 Oct', approved: 'Approved by your supervisor on 21 Oct', sub: '6 points · research questions · ethics form', points: ['Narrow the research questions to two', 'Submit the ethics form', 'Draft the interview questions', 'List candidate interviewees', 'Start the literature review', 'Next meeting in early November'] },
+      r6: { title: 'meeting 6 Oct', approved: 'Approved by your supervisor on 7 Oct', sub: '3 points · first reading list', points: ['Agree on the first reading list', 'Write one page on the topic', 'Next meeting on 20 Oct'] }
+    };
+  }
+  componentWillUnmount() { clearTimeout(this._t); clearInterval(this._ri); if (this.stream) this.stream.getTracks().forEach((t) => t.stop()); }
+  startRec(target) {
+    this.chunks = [];
+    clearInterval(this._ri);
+    this.setState({ recTarget: target, recSecs: 0 });
+    this._ri = setInterval(() => this.setState({ recSecs: this.state.recSecs + 1 }), 1000);
+    const md = navigator.mediaDevices;
+    if (md && md.getUserMedia && window.MediaRecorder) {
+      md.getUserMedia({ audio: true }).then((stream) => {
+        if (this.state.recTarget !== target) { stream.getTracks().forEach((t) => t.stop()); return; }
+        this.stream = stream;
+        this.mr = new MediaRecorder(stream);
+        this.mr.ondataavailable = (e) => { if (e.data && e.data.size) this.chunks.push(e.data); };
+        this.mr.start();
+      }).catch(() => {});
+    }
+  }
+  stopRec(done) {
+    clearInterval(this._ri);
+    const secs = this.state.recSecs;
+    const mr = this.mr;
+    this.mr = null;
+    const finish = (url) => {
+      if (this.stream) { this.stream.getTracks().forEach((t) => t.stop()); this.stream = null; }
+      done({ kind: 'audio', url: url, name: 'Voice note', secs: secs });
+    };
+    this.setState({ recTarget: null });
+    if (mr && mr.state !== 'inactive') {
+      mr.onstop = () => {
+        let url = '';
+        try { url = URL.createObjectURL(new Blob(this.chunks, { type: mr.mimeType || 'audio/webm' })); } catch (e) {}
+        finish(url);
+      };
+      mr.stop();
+    } else finish('');
+  }
+  say(msg) {
+    clearTimeout(this._t);
+    this.setState({ toast: msg });
+    this._t = setTimeout(() => this.setState({ toast: null }), 2800);
+  }
+  patch(id, p) { return this.state.ideas.map((i) => (i.id === id ? Object.assign({}, i, p) : i)); }
+  countOf(status, ideas) { return (ideas || this.state.ideas).filter((i) => i.status === status).length; }
+  renderVals() {
+    const s = this.state;
+    const INK = '#16181D';
+    const plural = (n) => n + (n === 1 ? ' idea' : ' ideas');
+    const on = (b) => (b ? INK : '#fff');
+    const fg = (b) => (b ? '#fff' : INK);
+    const tail = s.ideas.filter((i) => i.status === 'tail');
+    const brief = s.ideas.filter((i) => i.status === 'brief');
+    const cloud = s.ideas.filter((i) => i.status === 'cloud');
+    const is = (x) => s.screen === x;
+    const go = (screen) => () => { if (this.state.recTarget) this.stopRec(() => {}); this.setState({ screen: screen, sheet: null }); };
+    const fmt = (n) => Math.floor(n / 60) + ':' + ('0' + (n % 60)).slice(-2);
+    const recapRec = s.recTarget === 'recap';
+    const ideaRec = s.recTarget === 'idea';
+    const mv = (m) => {
+      m = m || {};
+      const url = m.url || '';
+      const note = m.kind === 'audio' && !url ? 'Live recording is switched off in this view, so this recording is simulated. Add a photo or video of your notes instead.' : (m.kind && m.kind !== 'audio' && !url ? 'No preview available here, but the file is attached.' : '');
+      return {
+        has: !!m.kind, url: url, name: m.name || '',
+        label: m.kind === 'audio' ? 'Voice note · ' + fmt(m.secs || 0) : (m.name || ''),
+        isAudio: m.kind === 'audio' && !!url, isImage: m.kind === 'image' && !!url, isVideo: m.kind === 'video' && !!url,
+        note: note, hasNote: !!note
+      };
+    };
+    const pickFile = (done) => (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      let url = '';
+      try { url = URL.createObjectURL(f); } catch (err) {}
+      const t = f.type || '';
+      done({ kind: t.indexOf('image/') === 0 ? 'image' : t.indexOf('video/') === 0 ? 'video' : 'file', url: url, name: f.name });
+    };
+    const openIdea = (id, back) => () => this.setState({ screen: 'detail', curId: id, back: back, sheet: null });
+    const hold = (id, back) => {
+      const idea = s.ideas.find((i) => i.id === id);
+      if (!idea) return;
+      this.setState({ ideas: this.patch(id, { status: 'cloud', back: back || '1 month' }) });
+      this.say('“' + idea.title + '” is on hold in the cloud');
+    };
+    const deco = (i) => Object.assign({}, i, {
+      bg: i.sup ? '#343944' : '#DDE2E8', fg: i.sup ? '#fff' : INK, metaFg: i.sup ? '#D5D9E0' : '#4A505A',
+      meta: i.source + ' · ' + i.date, supNote: i.sup ? 'from supervisor' : ''
+    });
+    const curRaw = s.ideas.find((i) => i.id === s.curId) || { id: '', title: '', what: '', why: '', ask: '', source: '', date: '', suggest: false, link: 'none' };
+    const cur = Object.assign(deco(curRaw), {
+      showSuggest: !!curRaw.suggest && curRaw.link === 'none',
+      isLinked: curRaw.link === 'linked', isNew: curRaw.link === 'new', media: mv(curRaw.media)
+    });
+    const setField = (k) => (e) => this.setState({ ideas: this.patch(s.curId, { [k]: e.target.value }) });
+    const setLink = (v, msg) => () => { this.setState({ ideas: this.patch(s.curId, { link: v }), sheet: null }); if (msg) this.say(msg); };
+    const linked = s.ideas.find((i) => i.link === 'linked');
+    const recapSrc = this.recaps[s.recapId] || this.recaps.r3;
+    const recap = {
+      title: recapSrc.title, approved: recapSrc.approved,
+      points: recapSrc.points.map((t, k) => {
+        const hl = s.hl && s.recapId === 'r3' && k === 1;
+        return { n: k + 1, text: t, bg: hl ? '#343944' : 'transparent', fg: hl ? '#fff' : INK, fw: hl ? 600 : 400 };
+      })
+    };
+    const openRecap = (id, from, hl) => () => this.setState({ screen: 'recap', recapId: id, recapFrom: from, hl: !!hl, sheet: null });
+    const st = s.recapStatus;
+    const open17 = () => this.setState({ screen: st === 'none' ? 'rec' : st === 'draft' || st === 'rejected' ? 'draft' : st === 'waiting' ? 'sent' : 'changed' });
+    const q = s.q.trim().toLowerCase();
+    const rows = [
+      { title: 'Meeting 17 Nov', status: st === 'draft' ? 'Draft' : st === 'waiting' ? 'Waiting for approval' : st === 'rejected' ? 'Rejected' : 'Approved', pillLine: st === 'approved' ? 'solid' : 'dashed', sub: st === 'draft' ? s.points.length + ' points · from your voice note · check and send' : st === 'waiting' ? s.points.length + ' points · sent 17 Nov' : st === 'rejected' ? 'Rejected by your supervisor · review and send again' : s.points.length + ' points · campus, students, rector · newspapers corpus', open: open17 },
+      { title: 'Meeting 3 Nov', status: 'Approved', pillLine: 'solid', sub: this.recaps.r3.sub, open: openRecap('r3', 'recaps', false) },
+      { title: 'Meeting 20 Oct', status: 'Approved', pillLine: 'solid', sub: this.recaps.r20.sub, open: openRecap('r20', 'recaps', false) },
+      { title: 'Meeting 6 Oct', status: 'Approved', pillLine: 'solid', sub: this.recaps.r6.sub, open: openRecap('r6', 'recaps', false) }
+    ].filter((r) => (st !== 'none' || r.title !== 'Meeting 17 Nov') && (!q || (r.title + ' ' + r.sub).toLowerCase().indexOf(q) >= 0)).map((r) => Object.assign({}, r, r.status === 'Approved' ? { rowBg: '#DDE2E8', rowBorder: '#B4BAC4', rowLine: 'solid' } : { rowBg: '#fff', rowBorder: '#6B727D', rowLine: 'dashed' }));
+    const unchecked = s.points.filter((p) => !p.v).length;
+    const patchPoint = (id, p) => this.setState({ points: s.points.map((x) => (x.id === id ? Object.assign({}, x, p) : x)) });
+    const setPoint = (id, v) => () => patchPoint(id, { v: v });
+    const DESTS = ['Calendar', 'Reading list', 'To-do', 'Nowhere'];
+    const DEF_COMMENT = 'Is the 2022 survey sample comparable?';
+    const tailTitle = (c) => { const t = c.trim(); return t === DEF_COMMENT ? 'compare the 2022 sample' : (t.length > 30 ? t.slice(0, 28) + '…' : t); };
+    const changes = [];
+    const untouched = [];
+    const sent = s.points.filter((p) => p.v === 'a');
+    const cantSend = unchecked > 0 || sent.length === 0;
+    sent.forEach((p, k) => {
+      const edited = !!p.orig && p.text !== p.orig;
+      const commented = !!p.comment.trim();
+      if (edited) changes.push({ label: 'Point ' + (k + 1) + ' · edited, now approved', isEdit: true, isComment: false, old: p.orig, now: p.text, tailTitle: '' });
+      if (commented) changes.push({ label: 'Point ' + (k + 1) + ' · comment', isEdit: false, isComment: true, old: '', now: p.comment.trim(), tailTitle: tailTitle(p.comment) });
+      if (!edited && !commented) untouched.push(k + 1);
+    });
+    const nEdit = changes.filter((c) => c.isEdit).length;
+    const nCom = changes.length - nEdit;
+    const placed = s.points.filter((p) => p.v === 'a' && p.dest !== 'Nowhere').map((p, k) => ({ text: p.text, dest: p.dest, line: k ? '1px' : '0px' }));
+    const kwOk = s.draftKw.trim().length > 0;
+    const tabs = is('kite') ? 'kite' : is('brief') ? 'brief' : is('recaps') ? 'recaps' : '';
+    const tab = (k) => ({ cur: tabs === k ? 'page' : 'false', bar: tabs === k ? INK : 'transparent', w: tabs === k ? 700 : 500 });
+    const tk = tab('kite'), tb = tab('brief'), tr = tab('recaps');
+    const squares = tail.slice(0, 7);
+    return {
+      accent: this.props.accent ?? '#C7381F',
+      isKite: is('kite'), isTail: is('tail'), isDetail: is('detail'), isLeft: is('left'), isBrief: is('brief'),
+      isRecaps: is('recaps'), isRecap: is('recap'), isDraft: is('draft'), isSent: is('sent'), isChanged: is('changed'),
+      showTabs: tabs !== '',
+      kiteCur: tk.cur, kiteBar: tk.bar, kiteW: tk.w, briefCur: tb.cur, briefBar: tb.bar, briefW: tb.w,
+      recapsCur: tr.cur, recapsBar: tr.bar, recapsW: tr.w,
+      goKite: go('kite'), goTail: go('tail'), goBrief: go('brief'), goRecaps: go('recaps'),
+      tailPill: plural(tail.length) + ' to process',
+      tailAria: 'Open ideas on the tail, ' + plural(tail.length),
+      cloudLabel: plural(cloud.length) + ' on hold',
+      cloudAria: 'Open the cloud, ' + plural(cloud.length) + ' on hold',
+      tailBtnH: Math.max(48, squares.length * 20 + 16),
+      tailSquares: squares.map((i, k) => ({ x: 12 + k * 7 + (k % 2 ? 9 : 0), y: 4 + k * 20, bg: i.sup ? '#343944' : '#DDE2E8' })),
+      stringTight: st !== 'waiting' && st !== 'rejected', stringSlack: st === 'waiting', stringDashed: st === 'rejected',
+      statusTitle: st === 'none' ? 'Meeting 17 Nov' : st === 'draft' ? 'Recap ready to check' : st === 'waiting' ? 'Recap sent · approval pending' : st === 'rejected' ? 'Recap rejected' : 'Recap approved',
+      statusText: st === 'none' ? 'String tight: last recap approved on 3 Nov. Record a recap on the way out.' : st === 'draft' ? 'Filo listed ' + s.points.length + ' points from your voice note.' : st === 'waiting' ? 'String slack while you wait for your supervisor.' : st === 'rejected' ? 'String dashed: your supervisor asked for a new version.' : 'String tight. ' + placed.length + (placed.length === 1 ? ' task' : ' tasks') + ' added to your calendar, reading list and to-dos.',
+      statusAct: st === 'none' ? 'Voice recap' : st === 'draft' ? 'Check the recap' : st === 'waiting' ? 'Supervisor\'s view' : st === 'rejected' ? 'Review the recap' : 'See what changed',
+      statusGo: () => this.setState({ screen: st === 'none' ? 'rec' : st === 'draft' ? 'draft' : st === 'waiting' ? 'sup' : st === 'rejected' ? 'draft' : 'changed' }),
+      isRec: is('rec'), isSup: is('sup'), goSup: go('sup'),
+      isWelcome: is('welcome'), isHelp: is('help'), start: go('kite'),
+      openHelpW: () => this.setState({ screen: 'help', helpFrom: 'welcome' }),
+      openHelpK: () => this.setState({ screen: 'help', helpFrom: 'kite' }),
+      helpBack: go(s.helpFrom),
+      helpBackLabel: s.helpFrom === 'kite' ? 'Kite' : 'Filo',
+      helpCta: s.helpFrom === 'kite' ? 'Back to the kite' : 'Start',
+      recLabel: recapRec ? 'Recording ' + fmt(s.recSecs) + ' · tap to stop' : (s.recapMedia ? 'Tap to record again' : 'Tap to record'),
+      recRadius: recapRec ? '8px' : '22px',
+      recToggle: () => (recapRec ? this.stopRec((m) => this.setState({ recapMedia: m })) : this.startRec('recap')),
+      recapM: mv(s.recapMedia),
+      pickRecapFile: pickFile((m) => this.setState({ recapMedia: m })),
+      seePoints: () => this.setState({ recapStatus: 'draft', screen: 'draft' }),
+      recapSource: !s.recapMedia ? 'From your recap.' : s.recapMedia.kind === 'audio' ? 'From your voice recap (' + fmt(s.recapMedia.secs || 0) + ').' : 'From your ' + (s.recapMedia.kind === 'video' ? 'video' : 'photo') + '.',
+      kindVoice: s.draftKind === 'voice note', kindPhoto: s.draftKind === 'photo',
+      ideaRecLabel: ideaRec ? 'Stop · ' + fmt(s.recSecs) : (s.draftMedia && s.draftMedia.kind === 'audio' ? 'Record again' : 'Record voice note'),
+      ideaRecRadius: ideaRec ? '3px' : '7px',
+      ideaRecToggle: () => (ideaRec ? this.stopRec((m) => this.setState({ draftMedia: m })) : this.startRec('idea')),
+      pickIdeaFile: pickFile((m) => this.setState({ draftMedia: m })),
+      draftM: mv(s.draftMedia),
+      clearDraftMedia: () => this.setState({ draftMedia: null }),
+      pointCount: s.points.length,
+      supPoints: sent.map((p, k) => ({
+        n: k + 1, text: p.text, comment: p.comment, mark: 'from Chiara\'s recap',
+        textLabel: 'Point ' + (k + 1), commentLabel: 'Comment on point ' + (k + 1),
+        setText: (e) => patchPoint(p.id, { text: e.target.value }),
+        setComment: (e) => patchPoint(p.id, { comment: e.target.value })
+      })),
+      confirmSup: () => {
+        const add = sent.filter((p) => p.comment.trim()).map((p) => ({ id: 'sup' + p.id, title: tailTitle(p.comment), source: 'from supervisor', date: '18 Nov', sup: true, status: 'tail', what: p.comment.trim(), why: '', ask: '', suggest: false, link: 'none', back: '1 month' }));
+        this.setState({
+          recapStatus: 'approved', screen: 'kite', ideas: s.ideas.concat(add),
+          notif: {
+            to: 'changed',
+            title: changes.length ? 'Your supervisor changed your recap' : 'Your supervisor approved your recap',
+            text: changes.length ? nEdit + (nEdit === 1 ? ' point edited' : ' points edited') + ' · ' + nCom + (nCom === 1 ? ' comment' : ' comments') + ' · recap approved' : 'Approved as you wrote it'
+          }
+        });
+      },
+      rejectSup: () => this.setState({
+        recapStatus: 'rejected', screen: 'kite',
+        points: s.points.map((p) => Object.assign({}, p, p.orig ? { text: p.orig } : {})),
+        notif: { to: 'draft', title: 'Your supervisor rejected your recap', text: nCom ? nCom + (nCom === 1 ? ' comment' : ' comments') + ' to read · the string is dashed' : 'Review it and send it again' }
+      }),
+      isRejected: st === 'rejected',
+      hasNotif: !!s.notif && ['sup', 'welcome', 'help'].indexOf(s.screen) < 0,
+      notifTitle: s.notif ? s.notif.title : '', notifText: s.notif ? s.notif.text : '',
+      notifView: () => this.setState({ screen: s.notif.to, notif: null, sheet: null }),
+      notifClose: () => this.setState({ notif: null }),
+      changes: changes,
+      changeSummary: changes.length ? nEdit + (nEdit === 1 ? ' point was' : ' points were') + ' edited · ' + nCom + (nCom === 1 ? ' comment' : ' comments') + ' added to your tail' : 'Nothing was changed',
+      restLine: untouched.length === sent.length ? 'All points approved as you wrote them.' : untouched.length === 0 ? '' : (untouched.length === 1 ? 'Point ' + untouched[0] : 'Points ' + untouched.slice(0, -1).join(', ') + ' and ' + untouched[untouched.length - 1]) + ' approved as you wrote them.',
+      placed: placed, hasPlaced: placed.length > 0,
+      openRecord: () => this.setState({ sheet: 'record', draftKw: '', draftKind: 'voice note', draftMedia: null }),
+      createBrief: () => this.setState({ screen: tail.length ? 'left' : 'brief', sheet: null }),
+      briefSoFar: 'To discuss so far: ' + plural(brief.length) + '.',
+      tailIdeas: tail.map((i) => Object.assign(deco(i), {
+        open: openIdea(i.id, 'tail'),
+        dragStart: (e) => { this.dragId = i.id; if (e.dataTransfer) e.dataTransfer.setData('text/plain', i.id); }
+      })),
+      tailEmpty: tail.length === 0,
+      dragOver: (e) => e.preventDefault(),
+      dropCloud: (e) => { e.preventDefault(); if (this.dragId) hold(this.dragId); this.dragId = null; },
+      cur: cur,
+      detailBack: go(s.back),
+      detailBackLabel: s.back === 'left' ? 'Ideas not in To discuss' : 'Ideas on the tail',
+      setTitle: setField('title'), setWhat: setField('what'), setWhy: setField('why'), setAsk: setField('ask'),
+      openRecapSheet: () => this.setState({ sheet: 'recap' }),
+      linkIdea: setLink('linked', 'Linked to recap 3 Nov, point 2'),
+      markNew: setLink('new', null),
+      unlink: setLink('none', null),
+      openFullRecap: openRecap('r3', 'detail', true),
+      holdCur: () => { hold(s.curId); this.setState({ screen: s.back === 'left' && tail.length > 1 ? 'left' : 'tail' }); },
+      addToBrief: () => {
+        const left = tail.length - 1;
+        this.setState({ ideas: this.patch(s.curId, { status: 'brief' }), screen: s.back === 'left' ? (left ? 'left' : 'brief') : 'tail' });
+        this.say('“' + curRaw.title + '” added to To discuss · ' + plural(brief.length + 1) + ' to discuss, ' + left + ' left on the tail');
+      },
+      leftTitle: tail.length === 1 ? '1 idea is not in To discuss yet' : tail.length + ' ideas are not in To discuss yet',
+      leftIdeas: tail.map((i) => {
+        const ch = s.choices[i.id] || { c: 'leave', back: '1 month' };
+        const pick = (p) => () => this.setState({ choices: Object.assign({}, s.choices, { [i.id]: Object.assign({}, ch, p) }) });
+        const cl = ch.c === 'cloud';
+        return Object.assign(deco(i), {
+          open: openIdea(i.id, 'left'),
+          cloudOn: cl, leaveOn: !cl, cloudBg: on(cl), cloudFg: fg(cl), leaveBg: on(!cl), leaveFg: fg(!cl),
+          pickCloud: pick({ c: 'cloud' }), pickLeave: pick({ c: 'leave' }),
+          backs: ['2 days', '1 month', '2 months'].map((b) => ({ label: b, on: ch.back === b, bw: ch.back === b ? '2.5px' : '1.5px', fw: ch.back === b ? 700 : 500, pick: pick({ back: b }) }))
+        });
+      }),
+      confirmLeft: () => {
+        let n = 0;
+        const ideas = s.ideas.map((i) => {
+          const ch = s.choices[i.id];
+          if (i.status === 'tail' && ch && ch.c === 'cloud') { n++; return Object.assign({}, i, { status: 'cloud', back: ch.back }); }
+          return i;
+        });
+        this.setState({ ideas: ideas, choices: {}, screen: 'brief' });
+        this.say('To discuss is ready · ' + n + ' put on hold, ' + (tail.length - n) + ' left on the tail');
+      },
+      briefIdeas: brief.map((i, k) => ({
+        n: k + 1, title: i.title.charAt(0).toUpperCase() + i.title.slice(1),
+        body: [i.what, i.ask ? 'Ask: ' + i.ask : ''].filter(Boolean).join(' ') || 'No details yet.',
+        isLinked: i.link === 'linked', openLink: openRecap('r3', 'brief', true),
+        toTail: () => { this.setState({ ideas: this.patch(i.id, { status: 'tail' }) }); this.say('“' + i.title + '” moved back to the tail'); }
+      })),
+      briefEmpty: brief.length === 0,
+      q: s.q, setQ: (e) => this.setState({ q: e.target.value }),
+      recapRows: rows, noRecaps: rows.length === 0,
+      recap: recap,
+      recapBack: go(s.recapFrom),
+      recapBackLabel: s.recapFrom === 'brief' ? 'To discuss' : s.recapFrom === 'detail' ? 'Idea' : 'Recaps',
+      recapFromBrief: s.recapFrom === 'brief',
+      linkedTitle: linked ? linked.title : '',
+      showUseVersion: s.recapFrom === 'brief' && !s.usedVersion,
+      usedVersion: s.recapFrom === 'brief' && s.usedVersion,
+      useVersion: () => this.setState({ usedVersion: true }),
+      points: s.points.map((p, k) => ({
+        n: k + 1, text: p.text, aOn: p.v === 'a', rOn: p.v === 'r',
+        aBg: on(p.v === 'a'), aFg: fg(p.v === 'a'), rBg: on(p.v === 'r'), rFg: fg(p.v === 'r'),
+        setA: setPoint(p.id, 'a'), setR: setPoint(p.id, 'r'),
+        supComment: p.comment, hasComment: st === 'rejected' && !!p.comment.trim(),
+        dest: p.dest, cycle: () => patchPoint(p.id, { dest: DESTS[(DESTS.indexOf(p.dest) + 1) % DESTS.length] })
+      })),
+      confText: s.conf ? 'Conference on 12 March added to your calendar.' : 'Your supervisor mentioned a conference on 12 March. Add it to your calendar?',
+      confOpen: !s.conf, addConf: () => this.setState({ conf: true }),
+      sendHint: unchecked ? unchecked + (unchecked === 1 ? ' point' : ' points') + ' left to check' : sent.length ? sent.length + (sent.length === 1 ? ' point' : ' points') + ' will be sent' : 'Accept at least one point to send',
+      sendDisabled: cantSend, sendBg: cantSend ? '#D5D9E0' : INK, sendFg: cantSend ? '#4A505A' : '#fff',
+      sendRecap: () => {
+        if (cantSend) return;
+        const demo = !s.sentOnce;
+        this.setState({
+          recapStatus: 'waiting', screen: 'sent', sentOnce: true, notif: null,
+          points: s.points.map((p) => Object.assign({}, p, { orig: p.text, comment: '' }, demo && p.id === 3 ? { text: 'Interview 15 students and 3 lecturers by December' } : {}, demo && p.id === 4 ? { comment: DEF_COMMENT } : {}))
+        });
+      },
+      sheetRecap: s.sheet === 'recap', sheetCloud: s.sheet === 'cloud', sheetRecord: s.sheet === 'record',
+      closeSheet: () => { if (this.state.recTarget) this.stopRec(() => {}); this.setState({ sheet: null }); },
+      openCloudHome: () => this.setState({ sheet: 'cloud', cloudMode: 'home' }),
+      openCloudRecap: () => this.setState({ sheet: 'cloud', cloudMode: 'recap' }),
+      cloudTitle: s.cloudMode === 'recap' ? 'Bring back an earlier idea' : 'Ideas on hold',
+      cloudHint: s.cloudMode === 'recap' ? 'Pick an idea from the cloud to add it to this recap as a new point.' : 'Ideas in the cloud come back to the tail on their own. You can also bring one back now.',
+      cloudActLabel: s.cloudMode === 'recap' ? 'Add as a point' : 'Bring back now',
+      cloudIdeas: cloud.map((i) => ({
+        title: i.title, back: i.back,
+        act: () => {
+          if (s.cloudMode === 'recap') {
+            this.setState({ ideas: this.patch(i.id, { status: 'tail' }), points: s.points.concat([{ id: 'p' + i.id, text: i.title.charAt(0).toUpperCase() + i.title.slice(1), v: null, dest: 'To-do', orig: '', comment: '' }]), sheet: null });
+            this.say('“' + i.title + '” added to the recap');
+          } else {
+            this.setState({ ideas: this.patch(i.id, { status: 'tail' }) });
+            this.say('“' + i.title + '” is back on the tail');
+          }
+        }
+      })),
+      cloudEmpty: cloud.length === 0,
+      draftKw: s.draftKw, setDraftKw: (e) => this.setState({ draftKw: e.target.value }),
+      kinds: [['voice note', 'Voice note'], ['photo', 'Photo'], ['typed', 'Text']].map((k) => ({
+        label: k[1], on: s.draftKind === k[0], bg: on(s.draftKind === k[0]), fg: fg(s.draftKind === k[0]),
+        pick: () => this.setState({ draftKind: k[0] })
+      })),
+      saveDisabled: !kwOk, saveBg: kwOk ? INK : '#D5D9E0', saveFg: kwOk ? '#fff' : '#4A505A',
+      saveIdea: () => {
+        if (!kwOk) return;
+        const t = s.draftKw.trim();
+        this.setState({
+          ideas: s.ideas.concat([{ id: 'n' + s.seq, title: t, source: s.draftKind, media: s.draftMedia, date: 'today', sup: false, status: 'tail', what: '', why: '', ask: '', suggest: false, link: 'none', back: '1 month' }]),
+          seq: s.seq + 1, sheet: null, draftKw: '', draftMedia: null
+        });
+        this.say('“' + t + '” added to the tail');
+      },
+      hasToast: !!s.toast, toast: s.toast || ''
+    };
+  }
+}
+
+return Component;})(DCLogic);
+var RE=/\{\{\s*([^}]+?)\s*\}\}/g, WHOLE=/^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+function look(path,scope){ if(path==='true')return true; if(path==='false')return false; var v=scope, ks=path.split('.'); for(var i=0;i<ks.length;i++){ if(v==null)return undefined; v=v[ks[i]]; } return v; }
+function val(s,scope){ var m=WHOLE.exec(s); if(m) return look(m[1],scope); return s.replace(RE,function(_,p){ var v=look(p,scope); return v==null?'':String(v); }); }
+var BOOL={controls:1,disabled:1,checked:1,multiple:1};
+function kids(node,scope){ var out=[]; for(var c=node.firstChild;c;c=c.nextSibling){ var r=build(c,scope); if(Array.isArray(r)) out.push.apply(out,r); else if(r!=null) out.push(r); } return out; }
+function build(node,scope){
+  if(node.nodeType===3){ var t=node.nodeValue; if(/^\s*$/.test(t)&&t.indexOf('\n')>=0) return null; return val(t,scope)+''; }
+  if(node.nodeType!==1) return null;
+  var tag=node.localName;
+  if(tag==='sc-if') return val(node.getAttribute('value')||'',scope)?kids(node,scope):null;
+  if(tag==='sc-for'){ var list=val(node.getAttribute('list')||'',scope)||[], as=node.getAttribute('as')||'item', out=[]; list.forEach(function(item,i){ var sc=Object.create(scope); sc[as]=item; sc.$index=i; out.push.apply(out,kids(node,sc)); }); return out; }
+  var props={}, isText=(tag==='textarea')||(tag==='input'&&node.getAttribute('type')!=='file');
+  for(var i=0;i<node.attributes.length;i++){ var a=node.attributes[i], n=a.name, v=val(a.value,scope);
+    if(n==='onchange'&&isText) n='oninput';
+    if(BOOL[n]&&v==='') v=true;
+    if(n==='value'&&v==null) v='';
+    props[n]=v; }
+  return h(tag,props,kids(node,scope));
+}
+var tpl=document.getElementById('filo-tpl').content, mount=document.getElementById('filo-app');
+var comp=new Component({}), queued=false;
+function paint(){ queued=false; render(h(Fragment,null,kids(tpl,comp.renderVals())),mount); }
+comp.__schedule=function(){ if(queued)return; queued=true; Promise.resolve().then(paint); };
+paint();
+var frame=document.getElementById('filo-frame'), stage=document.getElementById('filo-stage');
+function fit(){
+  var W=document.body.clientWidth, H=document.body.clientHeight, phone=W<=520, s, fh;
+  if(phone){ s=W/390; fh=Math.max(480,H/s); } else { s=Math.min(1,(H-24)/844); fh=844; }
+  document.body.classList.toggle('filo-phone',phone);
+  frame.style.height=fh+'px'; frame.style.transform='scale('+s+')';
+  stage.style.width=Math.round(390*s)+'px'; stage.style.height=Math.round(fh*s)+'px';
+}
+window.addEventListener('resize',fit); if(window.visualViewport) window.visualViewport.addEventListener('resize',fit); fit();
+})();
+</script>
+
+</body></html>
